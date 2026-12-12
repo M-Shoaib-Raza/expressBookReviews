@@ -1,3 +1,4 @@
+
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const session = require('express-session')
@@ -26,6 +27,11 @@ app.use("/customer/auth/*", function auth(req,res,next){
 });
 
 const PORT =5000;
+
+// THIS IS THE NEW PART YOU NEED TO ADD:
+app.get('/books-data', (req, res) => {
+    res.json(require('./router/booksdb.js'));
+});
 
 app.use("/customer", customer_routes);
 app.use("/", genl_routes);

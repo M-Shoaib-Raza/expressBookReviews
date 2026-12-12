@@ -1,10 +1,12 @@
 
 const express = require('express');
-let books = require("./booksdb.js");
+const axios = require('axios');
 let isValid = require("./auth_users.js").isValid;
 let users = require("./auth_users.js").users;
 const public_users = express.Router();
 
+// Create a URL to fetch data via Axios
+const booksURL = "http://localhost:5000/books-data";
 
 public_users.post("/register", (req,res) => {
   const username = req.body.username;
@@ -20,53 +22,80 @@ public_users.post("/register", (req,res) => {
   return res.status(200).json({message: "User successfully registered. Now you can login"});
 });
 
-// Get the book list available in the shop
+// Get all books using Axios & async/await
 public_users.get('/', async function (req, res) {
-  return res.status(200).json(books);
+  try {
+    const response = await axios.get(booksURL);
+    return res.status(200).json(response.data);
+  } catch (error) {
+    return res.status(500).json({message: "Error retrieving books"});
+  }
 });
 
-// Get book details based on ISBN
+// Get book details based on ISBN using Axios & async/await
 public_users.get('/isbn/:isbn', async function (req, res) {
   const isbn = req.params.isbn;
-  const book = books[isbn];
-  if (book) {
-    return res.status(200).json(book);
+  try {
+    const response = await axios.get(booksURL);
+    const books = response.data;
+    if (books[isbn]) {
+      return res.status(200).json(books[isbn]);
+    }
+    return res.status(404).json({message: "Book not found"});
+  } catch (error) {
+    return res.status(500).json({message: "Error retrieving book"});
   }
-  return res.status(404).json({message: "Book not found"});
 });
 
-// Get book details based on author
+// Get books based on author using Axios & async/await
 public_users.get('/author/:author', async function (req, res) {
   const author = req.params.author;
-  const matching = {};
-  for (const isbn in books) {
-    if (books[isbn].author === author) {
-      matching[isbn] = books[isbn];
+  try {
+    const response = await axios.get(booksURL);
+    const books = response.data;
+    const matching = {};
+    for (const isbn in books) {
+      if (books[isbn].author === author) {
+        matching[isbn] = books[isbn];
+      }
     }
+    return res.status(200).json(matching);
+  } catch (error) {
+    return res.status(500).json({message: "Error retrieving books"});
   }
-  return res.status(200).json(matching);
 });
 
-// Get all books based on title
+// Get all books based on title using Axios & async/await
 public_users.get('/title/:title', async function (req, res) {
   const title = req.params.title;
-  const matching = {};
-  for (const isbn in books) {
-    if (books[isbn].title === title) {
-      matching[isbn] = books[isbn];
+  try {
+    const response = await axios.get(booksURL);
+    const books = response.data;
+    const matching = {};
+    for (const isbn in books) {
+      if (books[isbn].title === title) {
+        matching[isbn] = books[isbn];
+      }
     }
+    return res.status(200).json(matching);
+  } catch (error) {
+    return res.status(500).json({message: "Error retrieving books"});
   }
-  return res.status(200).json(matching);
 });
 
-// Get book review
+// Get book review using Axios & async/await
 public_users.get('/review/:isbn', async function (req, res) {
   const isbn = req.params.isbn;
-  const book = books[isbn];
-  if (book) {
-    return res.status(200).json(book.reviews);
+  try {
+    const response = await axios.get(booksURL);
+    const books = response.data;
+    if (books[isbn]) {
+      return res.status(200).json(books[isbn].reviews);
+    }
+    return res.status(404).json({message: "Book not found"});
+  } catch (error) {
+    return res.status(500).json({message: "Error retrieving reviews"});
   }
-  return res.status(404).json({message: "Book not found"});
 });
 
 module.exports.general = public_users;
